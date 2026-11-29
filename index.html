@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Mapua OJT Tracker · Track your OJT hours, school credits, and allowance
+    </title>
+    <meta
+      name="description"
+      content="Log Onsite, WFH, and Leave days in one click and see your exact OJT finish date. Free, private, no sign-up."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --mute: #64748b;
+        --line: #e2e8f0;
+        --soft: #f1f5f9;
+        --ind: #6366f1;
+        --indl: #eef2ff;
+        --em: #10b981;
+        --eml: #d1fae5;
+        --r: 12px;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.6 Inter,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3,
+      .brand {
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        letter-spacing: -0.02em;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font:
+          600 15px/1 Inter,
+          sans-serif;
+        padding: 13px 20px;
+        border-radius: var(--r);
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+        transition:
+          transform 0.12s,
+          box-shadow 0.15s,
+          background 0.15s;
+      }
+      .btn:hover {
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+        transform: translateY(-1px);
+      }
+      .btn.dark {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      .btn.ind {
+        background: var(--ind);
+        color: #fff;
+        border-color: var(--ind);
+      }
+      .btn.sm {
+        padding: 10px 16px;
+        font-size: 14px;
+      }
+      .btn:focus-visible,
+      input:focus-visible,
+      a:focus-visible {
+        outline: 3px solid rgba(99, 102, 241, 0.45);
+        outline-offset: 2px;
+      }
+      /* nav */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(248, 250, 252, 0.85);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .nv {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 19px;
+      }
+      .logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--ind);
+        display: grid;
+        place-items: center;
+      }
+      .links {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        font-weight: 500;
+        font-size: 14.5px;
+        color: var(--mute);
+      }
+      .links a:hover {
+        color: var(--ink);
+      }
+      .links .btn {
+        color: var(--ink);
+      }
+      .links .btn.dark {
+        color: #fff;
+      }
+      /* hero */
+      .hero {
+        display: grid;
+        grid-template-columns: 1.02fr 1fr;
+        gap: 56px;
+        align-items: center;
+        padding: 72px 24px 80px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--indl);
+        color: #4338ca;
+        border: 1px solid #e0e7ff;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 99px;
+      }
+      .pill i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--em);
+      }
+      h1 {
+        font-size: clamp(34px, 4.6vw, 54px);
+        line-height: 1.08;
+        font-weight: 800;
+        margin: 18px 0 18px;
+      }
+      .sub {
+        font-size: 18px;
+        color: var(--mute);
+        max-width: 540px;
+        margin: 0 0 28px;
+      }
+      .cta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .micro {
+        font-size: 13.5px;
+        color: var(--mute);
+        margin-top: 16px;
+      }
+      /* preview */
+      .stage {
+        perspective: 1400px;
+      }
+      .frame {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow:
+          0 30px 60px -20px rgba(15, 23, 42, 0.25),
+          0 8px 20px rgba(15, 23, 42, 0.06);
+        transform: rotateY(-7deg) rotateX(2deg) rotate(-1deg);
+        transition: transform 0.4s;
+        animation: fl 6s ease-in-out infinite;
+        overflow: hidden;
+      }
+      .frame:hover {
+        transform: none;
+        animation-play-state: paused;
+      }
+      @keyframes fl {
+        50% {
+          translate: 0 -8px;
+        }
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--soft);
+      }
+      .bar b {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #cbd5e1;
+      }
+      .bar span {
+        margin-left: 10px;
+        font-size: 11px;
+        color: var(--mute);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 2px 12px;
+      }
+      .pv {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 12px;
+        background: var(--bg);
+      }
+      .pc {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .pl {
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+      .ringrow {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .rg {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        flex: none;
+      }
+      .rg svg {
+        width: 64px;
+        height: 64px;
+        transform: rotate(-90deg);
+      }
+      .rg circle {
+        fill: none;
+        stroke-width: 8;
+      }
+      .rg .a {
+        stroke: var(--soft);
+      }
+      .rg .b {
+        stroke: var(--ind);
+        stroke-linecap: round;
+      }
+      .rg span {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font:
+          800 14px "Plus Jakarta Sans",
+          sans-serif;
+      }
+      .pt {
+        font-size: 12px;
+        line-height: 1.35;
+      }
+      .pt small {
+        display: block;
+        color: var(--mute);
+        font-size: 11px;
+      }
+      .la b {
+        display: block;
+        font:
+          800 22px "Plus Jakarta Sans",
+          sans-serif;
+        margin-top: 4px;
+      }
+      .la small {
+        color: var(--mute);
+        font-size: 11.5px;
+      }
+      .la .fin {
+        display: inline-block;
+        margin-top: 8px;
+        background: var(--eml);
+        color: #047857;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 99px;
+      }
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 92px;
+        margin-top: 10px;
+      }
+      .bars div {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 3px;
+        height: 100%;
+        font-size: 9px;
+        color: var(--mute);
+      }
+      .bars i {
+        width: 100%;
+        background: var(--ind);
+        border-radius: 5px 5px 2px 2px;
+      }
+      .bars em {
+        font-style: normal;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .rows {
+        display: grid;
+        gap: 5px;
+        margin-top: 8px;
+      }
+      .rw {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 6px 9px;
+        border-radius: 8px;
+      }
+      .rw span {
+        font-weight: 700;
+        font-size: 10.5px;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.7);
+      }
+      .rw.os {
+        background: #d1fae5;
+      }
+      .wf {
+        background: #e0e7ff;
+      }
+      .ho {
+        background: #fef3c7;
+      }
+      .lv {
+        background: #ffe4e6;
+      }
+      /* sections */
+      section {
+        padding: 72px 0;
+      }
+      .eyebrow {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ind);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      h2 {
+        font-size: clamp(28px, 3.4vw, 38px);
+        line-height: 1.15;
+        font-weight: 800;
+        margin: 8px 0 36px;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .grid4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--r);
+        padding: 26px;
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.18);
+      }
+      .step {
+        font:
+          800 13px "Plus Jakarta Sans",
+          sans-serif;
+        color: var(--ind);
+        background: var(--indl);
+        display: inline-block;
+        padding: 4px 11px;
+        border-radius: 99px;
+      }
+      .card h3 {
+        font-size: 19px;
+        margin: 16px 0 8px;
+        line-height: 1.25;
+      }
+      .card p {
+        margin: 0;
+        color: var(--mute);
+        font-size: 15px;
+      }
+      .ic {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--indl);
+      }
+      .ic.g {
+        background: var(--eml);
+      }
+      .feat h3 {
+        font-size: 16.5px;
+        margin-top: 14px;
+      }
+      .feat p {
+        font-size: 14px;
+      }
+      .banner {
+        background: var(--ink);
+        color: #fff;
+        border-radius: 20px;
+        text-align: center;
+        padding: 60px 24px;
+      }
+      .banner h2 {
+        margin: 0 0 24px;
+        color: #fff;
+      }
+      .banner .btn {
+        background: var(--ind);
+        border-color: var(--ind);
+        color: #fff;
+      }
+      footer {
+        padding: 36px 0 48px;
+        text-align: center;
+        color: var(--mute);
+        font-size: 14px;
+      }
+      /* modal */
+      #ov {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+        overflow: auto;
+      }
+      #ov.on {
+        display: flex;
+      }
+      .md {
+        background: var(--card);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 480px;
+        padding: 28px;
+        box-shadow: 0 30px 70px rgba(15, 23, 42, 0.35);
+        position: relative;
+        animation: pop 0.2s ease-out;
+        max-height: calc(100vh - 32px);
+        overflow: auto;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.98);
+        }
+      }
+      .md h3 {
+        font-size: 22px;
+        margin: 0 0 4px;
+      }
+      .md .s {
+        color: var(--mute);
+        font-size: 14px;
+        margin: 0 0 20px;
+      }
+      .x {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 0;
+        background: var(--soft);
+        cursor: pointer;
+        font-size: 18px;
+        color: var(--mute);
+      }
+      .fl {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 14px 0 6px;
+      }
+      .fl small {
+        font-weight: 500;
+        color: var(--mute);
+      }
+      input[type="number"],
+      input[type="date"],
+      input[type="text"] {
+        width: 100%;
+        font:
+          500 15px Inter,
+          sans-serif;
+        color: var(--ink);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 11px 12px;
+      }
+      input:disabled {
+        background: var(--soft);
+        color: var(--mute);
+      }
+      input[type="number"]:focus,
+      input[type="date"]:focus,
+      input[type="text"]:focus {
+        outline: 2px solid var(--ind);
+        border-color: transparent;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .pl2 {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+      .pl2 button {
+        font:
+          600 13px Inter,
+          sans-serif;
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 99px;
+        padding: 6px 13px;
+        cursor: pointer;
+        color: var(--ink);
+      }
+      .pl2 button.on {
+        background: var(--ind);
+        color: #fff;
+        border-color: var(--ind);
+      }
+      .chk {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        color: var(--mute);
+        margin-top: 10px;
+        cursor: pointer;
+      }
+      .chk input {
+        accent-color: var(--ind);
+        width: 16px;
+        height: 16px;
+      }
+      .sw {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 14px 0 6px;
+      }
+      .sw label.t {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .sw input {
+        appearance: none;
+        width: 42px;
+        height: 24px;
+        border-radius: 99px;
+        background: #cbd5e1;
+        position: relative;
+        cursor: pointer;
+        transition: background 0.2s;
+        margin: 0;
+      }
+      .sw input::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s;
+      }
+      .sw input:checked {
+        background: var(--em);
+      }
+      .sw input:checked::after {
+        transform: translateX(18px);
+      }
+      #err {
+        color: #b91c1c;
+        font-size: 13px;
+        min-height: 20px;
+        margin: 12px 0 0;
+      }
+      .note {
+        background: var(--indl);
+        color: #4338ca;
+        border-radius: 10px;
+        font-size: 13px;
+        padding: 9px 12px;
+        margin-bottom: 6px;
+      }
+      .md .btn {
+        width: 100%;
+        margin-top: 6px;
+        padding: 15px;
+      }
+      @media (max-width: 960px) {
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 40px;
+          padding-top: 48px;
+        }
+        .grid3 {
+          grid-template-columns: 1fr;
+        }
+        .grid4 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .links .l {
+          display: none;
+        }
+      }
+      @media (max-width: 560px) {
+        .grid4 {
+          grid-template-columns: 1fr;
+        }
+        .pv {
+          grid-template-columns: 1fr;
+        }
+        .links .btn.sm:not(.dark) {
+          display: none;
+        }
+        .two {
+          grid-template-columns: 1fr;
+        }
+        .frame {
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap nv">
+        <a class="brand" href="#top"
+          ><span class="logo"
+            ><svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" /></svg></span
+          >Mapua OJT Tracker</a
+        >
+        <div class="links">
+          <a class="l" href="#how">How It Works</a
+          ><a class="l" href="#features">Features</a
+          ><button class="btn sm dark" data-open>Start Tracking</button>
+        </div>
+      </div>
+    </nav>
+
+    <main id="top">
+      <div class="wrap hero">
+        <div>
+          <span class="pill"
+            ><i></i>Built for Student Interns · No Sign-Up Required</span
+          >
+          <h1>
+            Track your OJT hours, school credits, and allowance—without messy
+            spreadsheets.
+          </h1>
+          <p class="sub">
+            Log Onsite, WFH, and Leave days in one click. Automatically separate
+            pre-school office hours from credited school hours and see your
+            exact graduation finish date.
+          </p>
+          <div class="cta">
+            <button class="btn ind" data-open>Start Tracking Free</button>
+          </div>
+          <div class="micro">
+            100% free · Saved privately on your device · Export anytime.
+          </div>
+        </div>
+        <div
+          class="stage"
+          aria-label="Preview of the Mapua OJT Tracker dashboard"
+        >
+          <div class="frame">
+            <div class="bar">
+              <b></b><b></b><b></b><span>Mapua OJT Tracker</span>
+            </div>
+            <div class="pv">
+              <div style="display: grid; gap: 10px; align-content: start">
+                <div class="pc">
+                  <div class="pl">School record</div>
+                  <div class="ringrow">
+                    <div class="rg">
+                      <svg viewBox="0 0 80 80">
+                        <circle class="a" cx="40" cy="40" r="34" />
+                        <circle
+                          class="b"
+                          cx="40"
+                          cy="40"
+                          r="34"
+                          stroke-dasharray="21.4 213.6"
+                        /></svg
+                      ><span>10%</span>
+                    </div>
+                    <div class="pt">
+                      <b>64 of 640 h</b> credited<small>576 h left</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="pc la">
+                  <div class="pl">Looking ahead</div>
+                  <b>72 workdays left</b><small>to reach 640 hours</small
+                  ><br /><span class="fin">Est. finish Mar 24, 2027</span>
+                </div>
+              </div>
+              <div style="display: grid; gap: 10px; align-content: start">
+                <div class="pc">
+                  <div class="pl">Allowance per week</div>
+                  <div class="bars">
+                    <div><em>₱1,000</em><i style="height: 50%"></i>Nov 4</div>
+                    <div><em>₱2,000</em><i style="height: 100%"></i>Nov 9</div>
+                    <div><em>₱400</em><i style="height: 20%"></i>Nov 16</div>
+                    <div><em>₱2,000</em><i style="height: 100%"></i>Nov 23</div>
+                  </div>
+                </div>
+                <div class="pc">
+                  <div class="pl">Daily log</div>
+                  <div class="rows">
+                    <div class="rw wf">Thu 5<span>WFH</span></div>
+                    <div class="rw ho">Mon 16<span>Holiday</span></div>
+                    <div class="rw lv">Thu 19<span>Leave</span></div>
+                    <div class="rw os">Fri 20<span>Onsite</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="how" style="padding-top: 24px">
+        <div class="wrap">
+          <div class="eyebrow">How it works</div>
+          <h2>Up and running in about 30 seconds.</h2>
+          <div class="grid3">
+            <div class="card">
+              <span class="step">Step 01</span>
+              <h3>Set Your OJT Rules</h3>
+              <p>
+                Enter your required school hours (320 or 640), start dates, and
+                daily Onsite/WFH allowance rates.
+              </p>
+            </div>
+            <div class="card">
+              <span class="step">Step 02</span>
+              <h3>Log Days in One Click</h3>
+              <p>
+                Switch any weekday between Onsite, WFH, Holiday, Leave, or
+                Break—hours and pesos calculate automatically.
+              </p>
+            </div>
+            <div class="card">
+              <span class="step">Step 03</span>
+              <h3>Know Your Exact Finish Date</h3>
+              <p>
+                Watch your completion ring grow and get a live forecast of
+                remaining workdays and projected allowance.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" style="padding-top: 24px">
+        <div class="wrap">
+          <div class="eyebrow">Features</div>
+          <h2>Everything an intern actually needs.</h2>
+          <div class="grid4">
+            <div class="card feat">
+              <div class="ic">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6366F1"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 12h18M3 6h12M3 18h8" />
+                </svg>
+              </div>
+              <h3>Dual Timeline Tracking</h3>
+              <p>
+                Separates early office hours (Not Yet Credited) from official
+                School Credited Hours based on when your papers were signed.
+              </p>
+            </div>
+            <div class="card feat">
+              <div class="ic g">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#10B981"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 4h9a4 4 0 0 1 0 8H6M6 4v16M4 8h9M4 12h9" />
+                </svg>
+              </div>
+              <h3>Onsite vs. WFH Allowance</h3>
+              <p>
+                Supports custom rates per setup (e.g., ₱400 Onsite / ₱300 WFH)
+                or ₱0 for unpaid internships.
+              </p>
+            </div>
+            <div class="card feat">
+              <div class="ic">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6366F1"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="5" width="18" height="16" rx="3" />
+                  <path d="M3 10h18M8 3v4M16 3v4" />
+                </svg>
+              </div>
+              <h3>Smart Break &amp; Holiday Skipping</h3>
+              <p>
+                Automatically excludes configured breaks (like Christmas break)
+                and leaves from your estimated finish date.
+              </p>
+            </div>
+            <div class="card feat">
+              <div class="ic g">
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#10B981"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+              </div>
+              <h3>Private &amp; Instant</h3>
+              <p>
+                Works immediately in your browser with local storage—no account
+                creation, passwords, or waiting.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section style="padding-top: 24px">
+        <div class="wrap">
+          <div class="banner">
+            <h2>Ready to ditch your spreadsheet?</h2>
+            <button class="btn" data-open>Create My Mapua OJT Tracker →</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>Mapua OJT Tracker · Made for interns.</footer>
+
+    <div id="ov" aria-hidden="true">
+      <div class="md" role="dialog" aria-modal="true" aria-labelledby="mt">
+        <button class="x" id="cx" type="button" aria-label="Close">×</button>
+        <h3 id="mt">Set up your Mapua OJT Tracker</h3>
+        <p class="s">You can change these anytime in Settings.</p>
+        <div class="note" id="have" hidden>
+          You already have a tracker on this device. Your logged days will be
+          kept.
+        </div>
+        <label class="fl" for="co" style="margin-top: 0"
+          >Company Name
+          <span style="color: #ef4444" aria-hidden="true">*</span></label
+        >
+        <input
+          id="co"
+          type="text"
+          maxlength="80"
+          placeholder="e.g. Accenture Philippines"
+          autocomplete="organization"
+          required
+        />
+        <label class="fl" for="po"
+          >Position
+          <span style="color: #ef4444" aria-hidden="true">*</span></label
+        >
+        <input
+          id="po"
+          type="text"
+          maxlength="80"
+          placeholder="e.g. Software Engineering Intern"
+          autocomplete="organization-title"
+          required
+        />
+        <label class="fl" for="req">Required OJT Hours</label>
+        <input
+          id="req"
+          type="number"
+          min="1"
+          max="5000"
+          step="1"
+          placeholder="640"
+          value="640"
+        />
+        <div class="pl2" id="pills">
+          <button type="button" data-h="300">300 hrs</button
+          ><button type="button" data-h="320">320 hrs</button
+          ><button type="button" data-h="500">500 hrs</button
+          ><button type="button" data-h="640">640 hrs</button>
+        </div>
+        <div class="two">
+          <div>
+            <label class="fl" for="st">Office Start Date</label
+            ><input id="st" type="date" />
+          </div>
+          <div>
+            <label class="fl" for="sc">School Credit Start Date</label
+            ><input id="sc" type="date" />
+          </div>
+        </div>
+        <label class="chk"
+          ><input id="same" type="checkbox" checked /> Same as office start
+          date</label
+        >
+        <label class="fl" for="hpd">Daily Hours</label>
+        <input
+          id="hpd"
+          type="number"
+          min="0.5"
+          max="16"
+          step="0.5"
+          placeholder="8.0"
+          value="8"
+        />
+        <div class="sw">
+          <label class="t" for="un"
+            >Allowance Rates
+            <small style="font-weight: 500; color: var(--mute)"
+              >(Optional)</small
+            ></label
+          ><span
+            style="
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              font-size: 13px;
+              color: var(--mute);
+            "
+            >Unpaid internship<input id="un" type="checkbox" role="switch"
+          /></span>
+        </div>
+        <div class="two">
+          <div>
+            <label class="fl" for="on" style="margin-top: 0"
+              >Onsite <small>(₱/day)</small></label
+            ><input
+              id="on"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="400"
+            />
+          </div>
+          <div>
+            <label class="fl" for="wf" style="margin-top: 0"
+              >WFH <small>(₱/day)</small></label
+            ><input
+              id="wf"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="300"
+            />
+          </div>
+        </div>
+        <div id="err" role="alert" aria-live="polite"></div>
+        <button class="btn ind" id="go" type="button">
+          Launch My Tracker →
+        </button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var $ = function (s) {
+            return document.querySelector(s);
+          },
+          KEY = "ojt_tracker_v1",
+          old = null,
+          last = null;
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw) {
+            var o = JSON.parse(raw);
+            if (o && o.S && o.D) old = o;
+          }
+        } catch (e) {}
+        function pills() {
+          var v = Number($("#req").value);
+          document.querySelectorAll("#pills button").forEach(function (b) {
+            b.classList.toggle("on", Number(b.dataset.h) === v);
+          });
+        }
+        function same() {
+          var c = $("#same").checked;
+          $("#sc").disabled = c;
+          if (c) $("#sc").value = $("#st").value;
+          $("#sc").min = $("#st").value || "";
+        }
+        function unpaid() {
+          var u = $("#un").checked;
+          $("#on").disabled = u;
+          $("#wf").disabled = u;
+        }
+        function fill() {
+          if (old) {
+            var S = old.S;
+            $("#co").value = S.company || "";
+            $("#po").value = S.position || "";
+            $("#req").value = S.req;
+            $("#st").value = S.start;
+            $("#sc").value = S.school;
+            $("#same").checked = S.start === S.school;
+            $("#hpd").value = S.hpd;
+            $("#on").value = S.onsite;
+            $("#wf").value = S.wfh;
+            $("#un").checked = S.onsite === 0 && S.wfh === 0;
+            $("#have").hidden = false;
+          }
+          pills();
+          same();
+          unpaid();
+        }
+        function open() {
+          last = document.activeElement;
+          fill();
+          $("#err").textContent = "";
+          $("#ov").classList.add("on");
+          $("#ov").setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+          setTimeout(function () {
+            $("#co").focus();
+          }, 30);
+        }
+        function close() {
+          $("#ov").classList.remove("on");
+          $("#ov").setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+          if (last && last.focus) last.focus();
+        }
+        document.querySelectorAll("[data-open]").forEach(function (b) {
+          b.addEventListener("click", open);
+        });
+        $("#cx").addEventListener("click", close);
+        $("#ov").addEventListener("mousedown", function (e) {
+          if (e.target === $("#ov")) close();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (!$("#ov").classList.contains("on")) return;
+          if (e.key === "Escape") close();
+          if (
+            e.key === "Enter" &&
+            e.target.tagName === "INPUT" &&
+            e.target.type !== "checkbox"
+          ) {
+            e.preventDefault();
+            go();
+          }
+          if (e.key === "Tab") {
+            var f = Array.prototype.filter.call(
+              document.querySelectorAll("#ov button,#ov input"),
+              function (x) {
+                return !x.disabled && x.offsetParent !== null;
+              },
+            );
+            if (!f.length) return;
+            var a = f[0],
+              z = f[f.length - 1];
+            if (e.shiftKey && document.activeElement === a) {
+              e.preventDefault();
+              z.focus();
+            } else if (!e.shiftKey && document.activeElement === z) {
+              e.preventDefault();
+              a.focus();
+            }
+          }
+        });
+        $("#pills").addEventListener("click", function (e) {
+          var b = e.target.closest("button");
+          if (b) {
+            $("#req").value = b.dataset.h;
+            pills();
+          }
+        });
+        $("#req").addEventListener("input", pills);
+        $("#same").addEventListener("change", same);
+        $("#st").addEventListener("input", same);
+        $("#un").addEventListener("change", unpaid);
+        function err(m, id) {
+          $("#err").textContent = m;
+          if (id) $(id).focus();
+          return false;
+        }
+        function go() {
+          var co = $("#co").value.trim(),
+            po = $("#po").value.trim();
+          if (!co) return err("Enter the company you work for.", "#co");
+          if (!po) return err("Enter your position.", "#po");
+          var req = Number($("#req").value),
+            hpd = Number($("#hpd").value),
+            st = $("#st").value,
+            sc = $("#same").checked ? st : $("#sc").value,
+            un = $("#un").checked;
+          var on = un ? 0 : Number($("#on").value || 0),
+            wf = un ? 0 : Number($("#wf").value || 0);
+          if (!($("#req").value !== "" && req > 0 && req <= 5000))
+            return err("Enter your required OJT hours (1–5000).", "#req");
+          if (!st) return err("Pick your office start date.", "#st");
+          if (!sc) return err("Pick your school credit start date.", "#sc");
+          if (sc < st)
+            return err(
+              "School credit can’t start before your office start date.",
+              "#sc",
+            );
+          if (!($("#hpd").value !== "" && hpd >= 0.5 && hpd <= 16))
+            return err("Daily hours must be between 0.5 and 16.", "#hpd");
+          if (!(on >= 0 && wf >= 0))
+            return err("Allowance rates can’t be negative.", "#on");
+          var prev = old ? old.S : {},
+            S = {
+              company: co,
+              position: po,
+              start: st,
+              school: sc,
+              hpd: hpd,
+              onsite: on,
+              wfh: wf,
+              req: req,
+              bs: prev.bs || "",
+              be: prev.be || "",
+            };
+          try {
+            localStorage.setItem(
+              KEY,
+              JSON.stringify({ v: 1, S: S, D: old ? old.D : {} }),
+            );
+          } catch (e) {
+            return err(
+              "Your browser is blocking storage, so the tracker can’t save. Turn off private mode and try again.",
+            );
+          }
+          location.href = "tracker.html";
+        }
+        $("#go").addEventListener("click", go);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Mapua OJT Tracker · Dashboard</title>
+    <style>
+      :root {
+        --bg: #f5f6f8;
+        --card: #fff;
+        --ink: #16202e;
+        --mute: #7a8594;
+        --line: #e8ebf0;
+        --soft: #eff2f6;
+        --acc: #12a597;
+        --vio: #6c5ce7;
+        --wfh: #e2ecff;
+        --off: #fdecd0;
+        --brk: #ece8fb;
+        --lv: #fde2e1;
+        --today: #d3f5f0;
+        color-scheme: light;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e131a;
+          --card: #161d27;
+          --ink: #e8edf3;
+          --mute: #8b97a6;
+          --line: #243040;
+          --soft: #1e2631;
+          --acc: #2cc4b4;
+          --vio: #9a8cff;
+          --wfh: #1b2b4b;
+          --off: #392f18;
+          --brk: #2a2547;
+          --lv: #3b2224;
+          --today: #12403c;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0e131a;
+        --card: #161d27;
+        --ink: #e8edf3;
+        --mute: #8b97a6;
+        --line: #243040;
+        --soft: #1e2631;
+        --acc: #2cc4b4;
+        --vio: #9a8cff;
+        --wfh: #1b2b4b;
+        --off: #392f18;
+        --brk: #2a2547;
+        --lv: #3b2224;
+        --today: #12403c;
+        color-scheme: dark;
+      }
+      html {
+        scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 70px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--bg);
+        z-index: 10;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 16px 56px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding: 22px 2px 12px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        color: var(--mute);
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      #save {
+        color: var(--mute);
+        font-size: 12px;
+        text-align: right;
+      }
+      nav {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 9;
+        background: var(--bg);
+        padding: 6px 0 12px;
+      }
+      .tabs {
+        display: flex;
+        background: var(--soft);
+        border-radius: 12px;
+        padding: 4px;
+        gap: 4px;
+      }
+      .tabs a {
+        flex: 1;
+        text-align: center;
+        padding: 9px 0;
+        border-radius: 9px;
+        color: var(--mute);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .tabs a.on {
+        background: var(--card);
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+      header .hr2 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      #gear {
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      #gear:hover {
+        background: var(--soft);
+      }
+      .dash {
+        display: grid;
+        grid-template-columns: 390px 1fr;
+        gap: 22px;
+        align-items: start;
+      }
+      #days {
+        position: relative;
+      }
+      .tools {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        padding: 2px 2px 10px;
+        margin: 0;
+      }
+      @media (min-width: 861px) {
+        #overview,
+        #days {
+          max-height: calc(100vh - 118px);
+          overflow: auto;
+          padding: 2px 6px 8px 2px;
+          scrollbar-width: thin;
+        }
+        #overview .grid4 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .day {
+          grid-template-columns: 84px 1fr 84px 80px;
+          padding: 8px 14px;
+        }
+        .day:hover {
+          filter: brightness(0.97);
+        }
+      }
+      @media (max-width: 860px) {
+        .dash {
+          grid-template-columns: 1fr;
+        }
+      }
+      #scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 20;
+      }
+      #scrim[hidden] {
+        display: none;
+      }
+      #setup {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(420px, 100%);
+        background: var(--bg);
+        padding: calc(20px + env(safe-area-inset-top, 0px)) 18px 28px;
+        overflow: auto;
+        transform: translateX(105%);
+        transition: transform 0.25s;
+        z-index: 30;
+        box-shadow: -8px 0 30px rgba(0, 0, 0, 0.18);
+        visibility: hidden;
+      }
+      #setup.on {
+        transform: none;
+        visibility: visible;
+      }
+      #setup h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 14px;
+      }
+      .lbl {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .big {
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        margin-top: 4px;
+      }
+      .mid {
+        font-size: 22px;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      .note {
+        color: var(--mute);
+        font-size: 12px;
+      }
+      .bar {
+        height: 10px;
+        background: var(--soft);
+        border-radius: 99px;
+        overflow: hidden;
+        margin: 12px 0 8px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--vio);
+        border-radius: 99px;
+        min-width: 0;
+      }
+      .row2 {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .grid4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .stat b {
+        display: block;
+        font-size: 20px;
+        margin-top: 2px;
+      }
+      .kv {
+        display: flex;
+        justify-content: space-between;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .kv:last-child {
+        border: 0;
+      }
+      .kv b {
+        font-weight: 650;
+      }
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 120px;
+        margin-top: 14px;
+      }
+      .bars .bt {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        height: 100%;
+        gap: 5px;
+        font-size: 10px;
+        color: var(--mute);
+        background: none;
+        border: 0;
+        padding: 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .bars i {
+        width: 100%;
+        background: var(--acc);
+        border-radius: 6px 6px 2px 2px;
+        min-height: 2px;
+        transition:
+          filter 0.15s,
+          transform 0.15s;
+        transform-origin: bottom;
+      }
+      .bars .bt:hover i,
+      .bars .bt.on i {
+        filter: brightness(1.15);
+        transform: scaleY(1.04);
+      }
+      .bars .bt.on span {
+        color: var(--ink);
+        font-weight: 700;
+      }
+      #tip {
+        min-height: 20px;
+        margin-top: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+      }
+      .ringc {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+      .rw {
+        position: relative;
+        width: 116px;
+        height: 116px;
+        flex: none;
+      }
+      .ring {
+        width: 116px;
+        height: 116px;
+        transform: rotate(-90deg);
+      }
+      .ring circle {
+        fill: none;
+        stroke-width: 10;
+      }
+      .rb {
+        stroke: var(--soft);
+      }
+      .rf {
+        stroke: var(--vio);
+        stroke-linecap: round;
+        transition: stroke-dasharray 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .rc {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .ms {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .ms span {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 99px;
+        background: var(--soft);
+        color: var(--mute);
+      }
+      .ms span.on {
+        background: var(--vio);
+        color: #fff;
+      }
+      .q {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .q button,
+      .seg button {
+        background: var(--soft);
+        color: var(--ink);
+        transition:
+          transform 0.1s,
+          background 0.15s;
+      }
+      .q button:active,
+      .seg button:active,
+      .act button:active {
+        transform: scale(0.96);
+      }
+      .q button.on,
+      .seg button.on {
+        background: var(--acc);
+        color: #fff;
+      }
+      .seg {
+        display: flex;
+        gap: 6px;
+      }
+      .seg button {
+        flex: 1;
+      }
+      .act {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .act button,
+      .act label {
+        flex: 1;
+        text-align: center;
+        font-weight: 600;
+        background: var(--soft);
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 9px 12px;
+        cursor: pointer;
+      }
+      input[type="range"] {
+        padding: 0;
+        background: none;
+        accent-color: var(--acc);
+        margin-top: 12px;
+      }
+      .wh {
+        cursor: pointer;
+        user-select: none;
+      }
+      .wh span:first-child::before {
+        content: "▾ ";
+      }
+      .week.shut .wh span:first-child::before {
+        content: "▸ ";
+      }
+      .week.shut .days {
+        display: none;
+      }
+      .day {
+        transition: background 0.2s;
+      }
+      .ringc .t {
+        flex: 1;
+        min-width: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      @media (max-width: 480px) {
+        .ringc {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .q {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .week {
+        margin-bottom: 14px;
+      }
+      .wh {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 4px 6px;
+        font-size: 12px;
+        color: var(--mute);
+        font-weight: 600;
+      }
+      .days {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .day {
+        display: grid;
+        grid-template-columns: 62px 1fr 58px 62px;
+        gap: 8px;
+        align-items: center;
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      .day:last-child {
+        border: 0;
+      }
+      .dt {
+        font-weight: 650;
+        font-size: 13px;
+        line-height: 1.2;
+      }
+      .dt small {
+        display: block;
+        color: var(--mute);
+        font-weight: 500;
+        font-size: 11px;
+      }
+      .dt .sc {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--vio);
+        margin-left: 4px;
+      }
+      select,
+      input {
+        font: inherit;
+        color: var(--ink);
+        background: var(--soft);
+        border: 1px solid transparent;
+        border-radius: 9px;
+        padding: 8px 9px;
+        width: 100%;
+        min-width: 0;
+      }
+      select:focus,
+      input:focus {
+        outline: 2px solid var(--acc);
+        outline-offset: 0;
+      }
+      .hr {
+        text-align: center;
+        padding: 8px 4px;
+      }
+      .al {
+        text-align: right;
+        font-weight: 650;
+        font-size: 13px;
+      }
+      .day.today {
+        background: var(--today);
+      }
+      .day.wfh {
+        background: var(--wfh);
+      }
+      .day.hol {
+        background: var(--off);
+      }
+      .day.lv {
+        background: var(--lv);
+      }
+      .day.brk {
+        background: var(--brk);
+      }
+      .day.fut .dt,
+      .day.fut .al {
+        opacity: 0.5;
+      }
+      .tools {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0 2px 12px;
+        gap: 10px;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        background: var(--ink);
+        color: var(--bg);
+        border-radius: 10px;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      .set {
+        display: grid;
+        grid-template-columns: 1fr 150px;
+        gap: 8px 12px;
+        align-items: center;
+      }
+      .set label {
+        font-size: 14px;
+      }
+      @media (max-width: 480px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .grid4 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .big {
+          font-size: 30px;
+        }
+        .day {
+          grid-template-columns: 54px 1fr 52px 56px;
+          gap: 6px;
+          padding: 7px 8px;
+        }
+        .set {
+          grid-template-columns: 1fr 130px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>
+            <a
+              href="index.html"
+              style="color: inherit; text-decoration: none"
+              title="Back to home"
+              >Mapua OJT Tracker</a
+            >
+          </h1>
+          <div
+            id="who"
+            class="sub"
+            style="color: var(--ink); font-weight: 600"
+          ></div>
+          <div class="sub" id="today"></div>
+        </div>
+        <div class="hr2">
+          <span id="save"></span
+          ><button id="gear" type="button" aria-label="Open settings">
+            ⚙ Settings
+          </button>
+        </div>
+      </header>
+      <main class="dash">
+        <aside id="overview"></aside>
+        <section id="days"></section>
+      </main>
+      <div id="scrim" hidden></div>
+      <aside
+        id="setup"
+        role="dialog"
+        aria-label="Settings"
+        aria-hidden="true"
+      ></aside>
+    </div>
+    <script>
+      (function () {
+        var DEF_S = {
+          company: "",
+          position: "",
+          start: "2026-11-04",
+          school: "2026-11-12",
+          hpd: 8,
+          onsite: 400,
+          wfh: 300,
+          req: 640,
+          bs: "2026-12-19",
+          be: "2027-01-03",
+        };
+        var DEF_D = {
+          "2026-11-05": { s: "WFH" },
+          "2026-11-06": { s: "WFH" },
+          "2026-11-16": { s: "Holiday" },
+          "2026-11-17": { s: "Holiday" },
+          "2026-11-18": { s: "Holiday" },
+          "2026-11-19": { s: "Leave" },
+          "2026-11-30": { s: "Holiday" },
+        };
+        var S = JSON.parse(JSON.stringify(DEF_S)),
+          D = JSON.parse(JSON.stringify(DEF_D));
+        var $ = function (s) {
+          return document.querySelector(s);
+        };
+        var pad = function (n) {
+          return String(n).padStart(2, "0");
+        };
+        var key = function (d) {
+          return (
+            d.getFullYear() +
+            "-" +
+            pad(d.getMonth() + 1) +
+            "-" +
+            pad(d.getDate())
+          );
+        };
+        var parse = function (k) {
+          var p = k.split("-").map(Number);
+          return new Date(p[0], p[1] - 1, p[2]);
+        };
+        var add = function (d, n) {
+          var x = new Date(d);
+          x.setDate(x.getDate() + n);
+          return x;
+        };
+        var now = new Date(),
+          TK = key(now);
+        var esc = function (v) {
+          return String(v)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        };
+        var md = function (d) {
+          return d.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          });
+        };
+        var peso = function (n) {
+          return "₱" + Math.round(n).toLocaleString("en-US");
+        };
+        var num = function (n) {
+          return (Math.round(n * 10) / 10).toLocaleString("en-US", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 1,
+          });
+        };
+        var dot = function (d) {
+          return d.getDay() % 6 !== 0;
+        };
+        $("#today").textContent = now.toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        });
+
+        /* ---------- model ---------- */
+        function info(k) {
+          var e = D[k] || {},
+            inB = !!(S.bs && S.be && k >= S.bs && k <= S.be),
+            off = e.s === "Holiday" || e.s === "Leave" || inB,
+            past = k <= TK,
+            h = 0,
+            a = 0;
+          if (past && !off) {
+            h = e.h !== undefined && e.h !== "" ? Number(e.h) : S.hpd;
+            a = e.s === "WFH" ? S.wfh : S.onsite;
+          }
+          return {
+            k: k,
+            e: e,
+            off: off,
+            inB: inB,
+            past: past,
+            h: h,
+            a: a,
+            sh: k >= S.school ? h : 0,
+            sc: k >= S.school,
+          };
+        }
+        function weeks() {
+          var d = parse(S.start);
+          while (!dot(d)) d = add(d, 1);
+          var out = [];
+          for (var w = 0; w < 32; w++) {
+            var wk = [];
+            do {
+              wk.push(info(key(d)));
+              d = add(d, 1);
+            } while (d.getDay() !== 6 && d.getDay() !== 0);
+            while (!dot(d)) d = add(d, 1);
+            out.push(wk);
+          }
+          return out;
+        }
+        function calc() {
+          var W = weeks(),
+            T = { a: 0, h: 0, sh: 0, days: 0, wfh: 0, off: 0 };
+          W.forEach(function (wk) {
+            wk.forEach(function (x) {
+              T.a += x.a;
+              T.h += x.h;
+              T.sh += x.sh;
+              if (x.past) {
+                if (x.off) T.off++;
+                else {
+                  T.days++;
+                  if (x.e.s === "WFH") T.wfh++;
+                }
+              }
+            });
+          });
+          T.W = W;
+          T.rem = Math.max(0, S.req - T.sh);
+          T.need = Math.ceil(T.rem / S.hpd);
+          T.fin = null;
+          if (T.need > 0) {
+            var d = add(parse(TK), 1),
+              c = 0,
+              g = 0;
+            while (c < T.need && g < 800) {
+              var x = info(key(d));
+              if (dot(d) && !x.off) {
+                c++;
+                if (c === T.need) {
+                  T.fin = new Date(d);
+                  break;
+                }
+              }
+              d = add(d, 1);
+              g++;
+            }
+          }
+          return T;
+        }
+
+        /* ---------- render ---------- */
+        var lastT = null;
+        function rOverview(T) {
+          lastT = T;
+          var pct = S.req > 0 ? Math.min(1, T.sh / S.req) : 0,
+            C = 2 * Math.PI * 52;
+          var cur = T.W.filter(function (wk) {
+            return wk[0].k <= TK;
+          }).slice(-10);
+          var vals = cur.map(function (wk) {
+            return wk.reduce(function (s, x) {
+              return s + x.a;
+            }, 0);
+          });
+          var mx = Math.max.apply(null, vals.concat([S.onsite * 5, 1]));
+          var bars = cur
+            .map(function (wk, i) {
+              var f = parse(wk[0].k),
+                hh = wk.reduce(function (s, x) {
+                  return s + x.h;
+                }, 0);
+              return (
+                '<button type="button" class="bt" data-tip="' +
+                md(f) +
+                " week · " +
+                num(hh) +
+                " h · " +
+                peso(vals[i]) +
+                '"><span>' +
+                Math.round(vals[i]) +
+                '</span><i style="height:' +
+                Math.round((vals[i] / mx) * 80) +
+                '%"></i><span>' +
+                md(f) +
+                "</span></button>"
+              );
+            })
+            .join("");
+          var x = info(TK),
+            q;
+          if (!dot(now))
+            q =
+              '<div class="card"><div class="lbl">Today</div><div class="note" style="margin-top:6px">It’s the weekend. Nothing to log, enjoy the rest.</div></div>';
+          else if (TK < S.start) q = "";
+          else if (x.inB)
+            q =
+              '<div class="card"><div class="lbl">Today</div><div class="note" style="margin-top:6px">Christmas break. Nothing to log today.</div></div>';
+          else
+            q =
+              '<div class="card"><div class="row2"><div class="lbl">Log today · ' +
+              md(now) +
+              '</div><span class="note">' +
+              (x.off ? "Day off" : peso(x.a) + " · " + num(x.h) + " h") +
+              '</span></div><div class="q">' +
+              OPT.map(function (o) {
+                return (
+                  '<button type="button" data-q="' +
+                  o +
+                  '" class="' +
+                  ((x.e.s || "Onsite") === o ? "on" : "") +
+                  '">' +
+                  o +
+                  "</button>"
+                );
+              }).join("") +
+              "</div></div>";
+          var ms = [25, 50, 75, 100]
+            .map(function (m) {
+              return (
+                '<span class="' +
+                (pct * 100 >= m ? "on" : "") +
+                '">' +
+                m +
+                "%</span>"
+              );
+            })
+            .join("");
+          $("#overview").innerHTML =
+            q +
+            '<div class="card"><div class="lbl">Office record · since ' +
+            md(parse(S.start)) +
+            '</div><div class="hero" style="margin-top:8px"><div><div class="note">Allowance earned</div><div class="big" data-n="' +
+            T.a +
+            '" data-f="peso">' +
+            peso(T.a) +
+            '</div></div><div><div class="note">Office hours</div><div class="big"><span data-n="' +
+            T.h +
+            '" data-f="num">' +
+            num(T.h) +
+            '</span><span class="note"> h</span></div></div></div></div>' +
+            '<div class="card ringc"><div class="rw"><svg class="ring" viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" cx="60" cy="60" r="52" style="stroke-dasharray:' +
+            C * pct +
+            " " +
+            C +
+            '"/></svg><div class="rc"><span data-n="' +
+            pct * 100 +
+            '" data-f="pct">' +
+            Math.round(pct * 1000) / 10 +
+            '%</span></div></div><div class="t"><div class="lbl">School record · from ' +
+            md(parse(S.school)) +
+            '</div><div style="margin-top:6px"><b>' +
+            num(T.sh) +
+            "</b> of " +
+            num(S.req) +
+            ' h credited</div><div class="note">' +
+            num(T.rem) +
+            ' h left</div><div class="ms">' +
+            ms +
+            "</div></div></div>" +
+            '<div class="grid4" style="margin-bottom:14px"><div class="stat"><div class="lbl">Onsite</div><b data-n="' +
+            (T.days - T.wfh) +
+            '" data-f="int">' +
+            (T.days - T.wfh) +
+            '</b></div><div class="stat"><div class="lbl">WFH</div><b data-n="' +
+            T.wfh +
+            '" data-f="int">' +
+            T.wfh +
+            '</b></div><div class="stat"><div class="lbl">Days off</div><b data-n="' +
+            T.off +
+            '" data-f="int">' +
+            T.off +
+            '</b></div><div class="stat"><div class="lbl">Not credited</div><b>' +
+            num(T.h - T.sh) +
+            " h</b></div></div>" +
+            '<div class="card"><div class="lbl">Looking ahead</div><div style="margin-top:6px"><div class="kv"><span>Workdays still needed</span><b>' +
+            T.need +
+            '</b></div><div class="kv"><span>Estimated finish</span><b>' +
+            (T.need === 0
+              ? "Done!"
+              : T.fin
+                ? T.fin.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })
+                : "–") +
+            '</b></div><div class="kv"><span>Projected allowance</span><b id="wp">' +
+            peso(T.a + T.need * S.onsite) +
+            "</b></div></div>" +
+            '<div class="note" style="margin-top:8px">Assumes remaining days are onsite. Skips your break, holidays and leave.</div></div>' +
+            '<div class="card"><div class="lbl">Allowance per week</div><div class="bars">' +
+            bars +
+            '</div><div id="tip" class="note">Tap a bar for details</div></div>';
+        }
+        function countUp() {
+          if (
+            window.matchMedia &&
+            matchMedia("(prefers-reduced-motion:reduce)").matches
+          )
+            return;
+          document
+            .querySelectorAll("#overview [data-n]")
+            .forEach(function (el) {
+              var t = Number(el.dataset.n),
+                f = el.dataset.f,
+                t0 = null;
+              function fmt(v) {
+                return f === "peso"
+                  ? peso(v)
+                  : f === "pct"
+                    ? Math.round(v * 10) / 10 + "%"
+                    : f === "int"
+                      ? String(Math.round(v))
+                      : num(v);
+              }
+              function step(ts) {
+                if (t0 === null) t0 = ts;
+                var p = Math.min(1, (ts - t0) / 700),
+                  e = 1 - Math.pow(1 - p, 3);
+                el.textContent = fmt(t * e);
+                if (p < 1) requestAnimationFrame(step);
+                else el.textContent = fmt(t);
+              }
+              requestAnimationFrame(step);
+            });
+        }
+        var OPT = ["Onsite", "WFH", "Holiday", "Leave"];
+        var open = {};
+        function curIdx(T) {
+          var c = 0;
+          T.W.forEach(function (wk, i) {
+            if (wk[0].k <= TK) c = i;
+          });
+          return c;
+        }
+        function rDays(T) {
+          var ci = curIdx(T);
+          var h =
+            '<div class="tools"><span class="note"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--vio)"></span> counts for school · type hours only if not ' +
+            S.hpd +
+            '</span><button id="jump" type="button">Today</button></div>';
+          T.W.forEach(function (wk, i) {
+            var sh = 0,
+              sa = 0;
+            wk.forEach(function (x) {
+              sh += x.h;
+              sa += x.a;
+            });
+            var f = parse(wk[0].k),
+              l = parse(wk[wk.length - 1].k);
+            if (open[i] === undefined) open[i] = Math.abs(i - ci) <= 1;
+            h +=
+              '<div class="week' +
+              (open[i] ? "" : " shut") +
+              '" id="w' +
+              i +
+              '" data-i="' +
+              i +
+              '"><div class="wh"><span>' +
+              md(f) +
+              " – " +
+              (f.getMonth() === l.getMonth() ? l.getDate() : md(l)) +
+              "</span><span>" +
+              num(sh) +
+              " h · " +
+              peso(sa) +
+              '</span></div><div class="days">';
+            wk.forEach(function (x) {
+              var d = parse(x.k),
+                cls = "day";
+              if (x.k === TK) cls += " today";
+              if (x.inB) cls += " brk";
+              else if (x.e.s === "WFH") cls += " wfh";
+              else if (x.e.s === "Holiday") cls += " hol";
+              else if (x.e.s === "Leave") cls += " lv";
+              if (!x.past) cls += " fut";
+              var sel = x.e.s || "Onsite";
+              h +=
+                '<div class="' +
+                cls +
+                '" data-k="' +
+                x.k +
+                '"><div class="dt">' +
+                d.toLocaleDateString("en-US", { weekday: "short" }) +
+                " " +
+                d.getDate() +
+                (x.sc ? '<span class="sc"></span>' : "") +
+                "<small>" +
+                d.toLocaleDateString("en-US", { month: "short" }) +
+                (x.inB ? " · break" : "") +
+                "</small></div>" +
+                '<select class="st" aria-label="Status for ' +
+                x.k +
+                '">' +
+                OPT.map(function (o) {
+                  return (
+                    "<option" +
+                    (o === sel ? " selected" : "") +
+                    ">" +
+                    o +
+                    "</option>"
+                  );
+                }).join("") +
+                "</select>" +
+                '<input class="hr" type="number" inputmode="decimal" min="0" max="16" step="0.5" placeholder="' +
+                S.hpd +
+                '" value="' +
+                (x.e.h !== undefined ? x.e.h : "") +
+                '" aria-label="Hours override for ' +
+                x.k +
+                '">' +
+                '<div class="al">' +
+                (x.a ? peso(x.a) : "–") +
+                "</div></div>";
+            });
+            h += "</div></div>";
+          });
+          $("#days").innerHTML = h;
+        }
+        function rSetup() {
+          var f = [
+            ["Company", "company", "text"],
+            ["Position", "position", "text"],
+            ["Office start date", "start", "date"],
+            ["School record starts", "school", "date"],
+            ["Paid hours per day", "hpd", "number"],
+            ["Onsite allowance (₱/day)", "onsite", "number"],
+            ["WFH allowance (₱/day)", "wfh", "number"],
+            ["Required OJT hours (school)", "req", "number"],
+            ["Break – first day", "bs", "date"],
+            ["Break – last day", "be", "date"],
+          ];
+          $("#setup").innerHTML =
+            '<div class="row2" style="margin-bottom:14px"><h2>Settings</h2><button type="button" id="cl">Close</button></div><div class="card"><div class="set">' +
+            f
+              .map(function (r) {
+                return (
+                  '<label for="s_' +
+                  r[1] +
+                  '">' +
+                  r[0] +
+                  '</label><input id="s_' +
+                  r[1] +
+                  '" data-f="' +
+                  r[1] +
+                  '" type="' +
+                  r[2] +
+                  '" value="' +
+                  esc(S[r[1]]) +
+                  '"' +
+                  (r[2] === "number"
+                    ? ' step="any" min="0"'
+                    : r[2] === "text"
+                      ? ' maxlength="80"'
+                      : "") +
+                  ">"
+                );
+              })
+              .join("") +
+            '</div><div class="note" style="margin-top:14px">School start is the day your school signed your papers. Break days count 0 hours and ₱0. Changes save automatically.</div></div>' +
+            '<div class="card"><div class="lbl">Theme</div><div class="seg" style="margin-top:10px">' +
+            ["auto", "light", "dark"]
+              .map(function (t) {
+                return (
+                  '<button type="button" data-th="' +
+                  t +
+                  '" class="' +
+                  (theme.cur === t ? "on" : "") +
+                  '">' +
+                  t[0].toUpperCase() +
+                  t.slice(1) +
+                  "</button>"
+                );
+              })
+              .join("") +
+            "</div></div>" +
+            '<div class="card"><div class="lbl">Backup</div><div class="act" style="margin-top:10px"><button type="button" id="ex">Export</button><label for="im">Import<input id="im" type="file" accept="application/json,.json" hidden></label><button type="button" id="rs">Reset</button></div><div class="note" style="margin-top:10px">Export saves your data as a file. Import loads it on another device or browser.</div></div>';
+        }
+        function theme(t) {
+          theme.cur = t;
+          var r = document.documentElement;
+          if (t === "auto") r.removeAttribute("data-theme");
+          else r.setAttribute("data-theme", t);
+          try {
+            localStorage.setItem("ojt_theme", t);
+          } catch (e) {}
+        }
+        try {
+          theme(localStorage.getItem("ojt_theme") || "auto");
+        } catch (e) {
+          theme("auto");
+        }
+        $("#setup").addEventListener("click", function (ev) {
+          if (ev.target.id === "cl") {
+            closeSet();
+            return;
+          }
+          var t = ev.target.closest("[data-th]");
+          if (t) {
+            theme(t.dataset.th);
+            rSetup();
+            return;
+          }
+          if (ev.target.id === "ex") {
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(
+              new Blob([snapshot()], { type: "application/json" }),
+            );
+            a.download = "ojt-backup.json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          }
+          if (
+            ev.target.id === "rs" &&
+            confirm("Clear all logged days? Your settings stay.")
+          ) {
+            D = {};
+            render();
+            queueSave();
+          }
+        });
+        $("#setup").addEventListener("change", function (ev) {
+          if (ev.target.id !== "im" || !ev.target.files[0]) return;
+          var r = new FileReader();
+          r.onload = function () {
+            try {
+              if (apply(JSON.parse(r.result))) {
+                render();
+                queueSave();
+              } else alert("That file isn’t a valid backup.");
+            } catch (e) {
+              alert("That file isn’t a valid backup.");
+            }
+          };
+          r.readAsText(ev.target.files[0]);
+        });
+        function render() {
+          var T = calc();
+          $("#who").textContent = S.company
+            ? S.company + (S.position ? " · " + S.position : "")
+            : "Add your company and position in Settings";
+          rOverview(T);
+          rDays(T);
+          rSetup();
+        }
+
+        /* ---------- events ---------- */
+        $("#days").addEventListener("change", function (ev) {
+          var row = ev.target.closest(".day");
+          if (!row) return;
+          var k = row.dataset.k,
+            e = D[k] || {};
+          if (ev.target.classList.contains("st")) {
+            if (ev.target.value === "Onsite") delete e.s;
+            else e.s = ev.target.value;
+          } else if (ev.target.classList.contains("hr")) {
+            var v = ev.target.value;
+            if (v === "" || isNaN(Number(v)) || Number(v) < 0 || Number(v) > 16)
+              delete e.h;
+            else e.h = Number(v);
+          }
+          if (e.s === undefined && e.h === undefined) delete D[k];
+          else D[k] = e;
+          render();
+          queueSave();
+        });
+        $("#days").addEventListener("click", function (ev) {
+          if (ev.target.id === "jump") {
+            toToday();
+            return;
+          }
+          var wh = ev.target.closest(".wh");
+          if (wh) {
+            var w = wh.parentNode,
+              i = w.dataset.i;
+            open[i] = !open[i];
+            w.classList.toggle("shut", !open[i]);
+          }
+        });
+        $("#overview").addEventListener("click", function (ev) {
+          var q = ev.target.closest("[data-q]");
+          if (q) {
+            var e = D[TK] || {};
+            if (q.dataset.q === "Onsite") delete e.s;
+            else e.s = q.dataset.q;
+            if (e.s === undefined && e.h === undefined) delete D[TK];
+            else D[TK] = e;
+            render();
+            queueSave();
+            return;
+          }
+          var bt = ev.target.closest(".bt");
+          if (bt) {
+            document.querySelectorAll(".bars .bt").forEach(function (b) {
+              b.classList.toggle("on", b === bt);
+            });
+            $("#tip").textContent = bt.dataset.tip;
+          }
+        });
+        $("#setup").addEventListener("change", function (ev) {
+          var f = ev.target.dataset.f;
+          if (!f) return;
+          var v = ev.target.value;
+          if (ev.target.type === "text") {
+            var tx = v.trim();
+            if (!tx) {
+              render();
+              return;
+            }
+            S[f] = tx.slice(0, 80);
+            render();
+            queueSave();
+            return;
+          }
+          if (ev.target.type === "date") {
+            if (!v && f !== "bs" && f !== "be") {
+              render();
+              return;
+            }
+            S[f] = v;
+          } else {
+            var n = Number(v);
+            if (v === "" || isNaN(n) || n < 0 || (f === "hpd" && n <= 0)) {
+              render();
+              return;
+            }
+            S[f] = n;
+          }
+          render();
+          queueSave();
+        });
+        function toToday(auto) {
+          var T = calc(),
+            idx = curIdx(T);
+          open[idx] = true;
+          var el = document.getElementById("w" + idx),
+            box = $("#days");
+          if (!el) return;
+          el.classList.remove("shut");
+          if (box.scrollHeight > box.clientHeight + 2)
+            box.scrollTo({
+              top: Math.max(0, el.offsetTop - 52),
+              behavior: auto ? "auto" : "smooth",
+            });
+          else if (!auto)
+            el.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+        var lastFocus = null;
+        function openSet() {
+          lastFocus = document.activeElement;
+          $("#setup").classList.add("on");
+          $("#setup").setAttribute("aria-hidden", "false");
+          $("#scrim").hidden = false;
+          var f = $("#s_start");
+          if (f) f.focus();
+        }
+        function closeSet() {
+          $("#setup").classList.remove("on");
+          $("#setup").setAttribute("aria-hidden", "true");
+          $("#scrim").hidden = true;
+          if (lastFocus && lastFocus.focus) lastFocus.focus();
+        }
+        $("#gear").addEventListener("click", openSet);
+        $("#scrim").addEventListener("click", closeSet);
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") closeSet();
+        });
+
+        /* ---------- saving ---------- */
+        var dbDoc = null,
+          dirty = false,
+          timer = null,
+          busy = false,
+          saveEl = $("#save");
+        function status(t) {
+          saveEl.textContent = t;
+        }
+        function snapshot() {
+          return JSON.stringify({ v: 1, S: S, D: D });
+        }
+        function apply(o) {
+          if (o && o.S && o.D) {
+            S = Object.assign({}, DEF_S, o.S);
+            D = o.D;
+            return true;
+          }
+          return false;
+        }
+        function queueSave() {
+          dirty = true;
+          status("Saving…");
+          clearTimeout(timer);
+          timer = setTimeout(flush, 600);
+        }
+        async function flush() {
+          if (busy) {
+            timer = setTimeout(flush, 300);
+            return;
+          }
+          busy = true;
+          var snap = snapshot(),
+            ok = false;
+          try {
+            localStorage.setItem("ojt_tracker_v1", snap);
+          } catch (e) {}
+          if (dbDoc) {
+            try {
+              await dbDoc.set(JSON.parse(snap));
+              ok = true;
+            } catch (e) {
+              ok = false;
+            }
+          }
+          busy = false;
+          if (snapshot() !== snap) {
+            return flush();
+          }
+          dirty = false;
+          status(
+            dbDoc
+              ? ok
+                ? "Saved ✓ synced"
+                : "Saved on this device only"
+              : "Saved on this device only",
+          );
+        }
+        var HAS = false,
+          LSOK = true;
+        try {
+          var loc = localStorage.getItem("ojt_tracker_v1");
+          if (loc) {
+            HAS = true;
+            apply(JSON.parse(loc));
+          }
+        } catch (e) {
+          LSOK = false;
+        }
+        if (!HAS && LSOK) {
+          location.replace("index.html");
+          return;
+        }
+        render();
+        countUp();
+        setTimeout(function () {
+          toToday(true);
+        }, 40);
+        status("Loading…");
+        (async function () {
+          try {
+            var db = await window.claude.use("db"),
+              user = await window.claude.use("user");
+            var uid = user ? await user.id() : null;
+            if (!db || !uid) {
+              status("Saved on this device only");
+              return;
+            }
+            var ref = db.doc("data/users/" + uid + "/tracker");
+            var first = true;
+            ref.onSnapshot(
+              function (snap) {
+                if (first) {
+                  first = false;
+                  dbDoc = ref;
+                  if (snap.exists && !dirty) {
+                    if (apply(snap.data())) {
+                      render();
+                    }
+                  } else if (!snap.exists && !dirty) {
+                    queueSave();
+                  }
+                  status(dirty ? "Saving…" : "Saved ✓ synced");
+                  return;
+                }
+                if (
+                  dirty ||
+                  busy ||
+                  (snap.metadata && snap.metadata.hasPendingWrites)
+                )
+                  return;
+                if (snap.exists) {
+                  var d = snap.data();
+                  if (
+                    JSON.stringify({
+                      v: 1,
+                      S: Object.assign({}, DEF_S, d.S),
+                      D: d.D,
+                    }) !== snapshot()
+                  ) {
+                    if (apply(d)) render();
+                  }
+                }
+              },
+              function () {
+                status("Saved on this device only");
+              },
+            );
+            setTimeout(function () {
+              if (first) {
+                first = false;
+                status("Saved on this device only");
+              }
+            }, 10000);
+          } catch (e) {
+            status("Saved on this device only");
+          }
+        })();
+      })();
+    </script>
+  </body>
+</html>
